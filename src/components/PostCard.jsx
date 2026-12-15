@@ -2,9 +2,11 @@ import { useState } from "react";
 
 const REACTIONS = [
   { id: "like", label: "Thích", emoji: "👍" },
-  { id: "love", label: "Tim", emoji: "❤️" },
+  { id: "love", label: "Yêu thích", emoji: "❤️" },
   { id: "haha", label: "Haha", emoji: "😂" },
-  { id: "wow", label: "Wow", emoji: "😮" }
+  { id: "wow", label: "Wow", emoji: "😮" },
+  { id: "sad", label: "Buồn", emoji: "😢" },
+  { id: "angry", label: "Phẫn nộ", emoji: "😡" }
 ];
 
 function PostCard({
@@ -12,6 +14,7 @@ function PostCard({
   author,
   time,
   content,
+  image,
   initialLikes,
   initialComments = []
 }) {
@@ -22,22 +25,12 @@ function PostCard({
   const [comments, setComments] = useState(initialComments);
   const [commentText, setCommentText] = useState("");
 
-  function handleSelectReaction(reactionId) {
-    setSelectedReaction(reactionId);
-    if (!hasReacted) {
-      setLikes((prev) => prev + 1);
-      setHasReacted(true);
+  function handleAddLike(reactionId) {
+    if (reactionId) {
+      setSelectedReaction(reactionId);
     }
-  }
-
-  function handleToggleMainLike() {
-    if (hasReacted) {
-      setLikes((prev) => prev - 1);
-      setHasReacted(false);
-    } else {
-      setLikes((prev) => prev + 1);
-      setHasReacted(true);
-    }
+    setLikes((prev) => prev + 1);
+    setHasReacted(true);
   }
 
   function handleAddComment(e) {
@@ -56,8 +49,8 @@ function PostCard({
     setCommentText("");
   }
 
-  const activeReaction =
-    REACTIONS.find((r) => r.id === selectedReaction) || REACTIONS[0];
+  const currentReaction =
+    REACTIONS.find((item) => item.id === selectedReaction) || REACTIONS[0];
 
   return (
     <article className="ig-post-card">
@@ -70,38 +63,55 @@ function PostCard({
           </div>
         </div>
         <span className="ig-post-stats">
-          {likes} cảm xúc · {comments.length} bình luận
+          {likes} lượt thích · {comments.length} bình luận
         </span>
       </div>
 
-      <p className="ig-post-content">{content}</p>
+      {content && <p className="ig-post-content">{content}</p>}
 
-      <div className="ig-reaction-row">
-        <button
-          type="button"
-          className={`ig-like-btn ${hasReacted ? "is-active" : ""}`}
-          onClick={handleToggleMainLike}
-        >
-          {activeReaction.emoji} {activeReaction.label} · {likes}
-        </button>
+      {image && (
+        <div className="ig-post-photo-wrap">
+          <img
+            src={image}
+            alt={content || "Ảnh bài đăng"}
+            className="ig-post-photo"
+          />
+        </div>
+      )}
 
-        <div className="ig-reaction-list">
+      {/* Cụm thích + hover hiện bảng cảm xúc */}
+      <div className="like-wrap">
+        <div className="reaction-popup" role="group" aria-label="Chọn cảm xúc">
           {REACTIONS.map((item) => (
             <button
               key={item.id}
               type="button"
               title={item.label}
-              className={`ig-emoji-btn ${
-                selectedReaction === item.id && hasReacted ? "is-selected" : ""
+              className={`reaction-icon-btn ${
+                hasReacted && selectedReaction === item.id ? "is-picked" : ""
               }`}
-              onClick={() => handleSelectReaction(item.id)}
+              onClick={() => handleAddLike(item.id)}
             >
               {item.emoji}
             </button>
           ))}
         </div>
+
+        <button
+          type="button"
+          className={`like-pill-btn ${hasReacted ? "is-liked" : ""}`}
+          onClick={() => handleAddLike()}
+        >
+          <span className="like-emoji">
+            {hasReacted ? currentReaction.emoji : "👍"}
+          </span>
+          <span>{hasReacted ? currentReaction.label : "Thích"}</span>
+          <span className="like-divider">·</span>
+          <span className="like-count">{likes}</span>
+        </button>
       </div>
 
+      {/* Phần bình luận */}
       <div className="ig-comments-section">
         {comments.length > 0 && (
           <ul className="ig-comment-list">
