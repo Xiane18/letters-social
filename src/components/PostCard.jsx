@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+// Danh sách 6 biểu cảm có thể chọn khi rê chuột vào nút Thích
 const REACTIONS = [
   { id: "like", label: "Thích", emoji: "👍" },
   { id: "love", label: "Yêu thích", emoji: "❤️" },
@@ -9,30 +10,48 @@ const REACTIONS = [
   { id: "angry", label: "Phẫn nộ", emoji: "😡" }
 ];
 
+// Thẻ bài viết: nhận dữ liệu từ NewsFeed qua Props và tự quản lý Like/Comment bằng State
 function PostCard({
   index,
   author,
+  avatar,
   time,
   content,
   image,
   initialLikes,
   initialComments = []
 }) {
+  // State lượt thích và cảm xúc đã chọn của riêng bài viết này
   const [likes, setLikes] = useState(initialLikes);
   const [selectedReaction, setSelectedReaction] = useState("like");
   const [hasReacted, setHasReacted] = useState(false);
 
+  // State danh sách bình luận và nội dung đang gõ trong ô bình luận
   const [comments, setComments] = useState(initialComments);
   const [commentText, setCommentText] = useState("");
 
+    // Thả cảm xúc 1 lần: bấm lại (hoặc bấm đúng cảm xúc đang chọn) thì unlike, chọn cảm xúc khác thì đổi icon không cộng thêm lượt
   function handleAddLike(reactionId) {
-    if (reactionId) {
-      setSelectedReaction(reactionId);
+    // Trường hợp chưa thả cảm xúc -> cộng 1 lượt và bật trạng thái đã thả
+    if (!hasReacted) {
+      setSelectedReaction(reactionId || "like");
+      setLikes((prev) => prev + 1);
+      setHasReacted(true);
+      return;
     }
-    setLikes((prev) => prev + 1);
-    setHasReacted(true);
+
+    // Đã thả rồi: nếu bấm lại nút chính hoặc bấm lại đúng cảm xúc đang chọn -> unlike (trừ 1 lượt)
+    if (!reactionId || reactionId === selectedReaction) {
+      setLikes((prev) => prev - 1);
+      setHasReacted(false);
+      return;
+    }
+
+    // Đã thả rồi và chọn sang cảm xúc khác (ví dụ Thích -> Yêu thích) -> chỉ đổi biểu tượng, không tăng thêm lượt
+    setSelectedReaction(reactionId);
   }
 
+  // Thêm bình luận mới vào cuối danh sách bình luận của bài viết
   function handleAddComment(e) {
     e.preventDefault();
     const trimmed = commentText.trim();
@@ -56,7 +75,13 @@ function PostCard({
     <article className="ig-post-card">
       <div className="ig-post-top">
         <div className="ig-post-user-wrap">
-          <span className="ig-stt">#{index + 1}</span>
+          <div className="ig-post-avatar">
+            {avatar ? (
+              <img src={avatar} alt={author} className="ig-post-avatar-img" />
+            ) : (
+              (author?.trim()?.charAt(0) || "?").toUpperCase()
+            )}
+          </div>
           <div>
             <h3 className="ig-post-author">{author}</h3>
             <span className="ig-post-time">{time}</span>

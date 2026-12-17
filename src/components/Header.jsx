@@ -1,4 +1,13 @@
-function Header({ activeNav, setActiveNav, showFeed, onToggleFeed }) {
+// Thanh điều hướng bên trái: nhận các props trạng thái và hàm callback từ App.jsx
+function Header({
+  activeNav,
+  setActiveNav,
+  showFeed,
+  onToggleFeed,
+  theme,
+  onToggleTheme
+}) {
+  // Danh sách các mục menu chính
   const navItems = [
     { id: "home", label: "Home", icon: "⌂" },
     { id: "reels", label: "Reels", icon: "▶" },
@@ -54,6 +63,14 @@ function Header({ activeNav, setActiveNav, showFeed, onToggleFeed }) {
             <span className="ig-nav-symbol">≡</span>
           </span>
           <span className="ig-nav-label">More</span>
+        </button>
+
+        <button
+          type="button"
+          className="ig-toggle-btn"
+          onClick={onToggleTheme}
+        >
+          {theme === "dark" ? "☀ Giao diện sáng" : "🌙 Giao diện tối"}
         </button>
 
         <button
